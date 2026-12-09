@@ -32,6 +32,29 @@ package object ReconstCadenas {
   }
 
   def reconstruirCadenaTurboAcelerada(n: Int, o: Oraculo): Seq[Char] = {
-    ???
+    require(n >= 0 && (n == 0 || (n & (n - 1)) == 0),
+      "La longitud debe ser cero o una potencia de dos")
+
+    // SC contiene las subcadenas distintas de longitud k aceptadas por el oraculo.
+    @tailrec
+    def reconstruir(k: Int, sc: Vector[Seq[Char]]): Seq[Char] = {
+      require(sc.nonEmpty, "El oraculo no reconoce una cadena de la longitud indicada")
+      if (k == n) sc.head
+      else {
+        val trie = arbolDeSufijos(sc)
+        val siguientes = sc.iterator.flatMap { izquierda =>
+          sc.iterator.map(derecha => izquierda ++ derecha).filter { candidata =>
+            // Los extremos de longitud k ya pertenecen a SC. Solo comprobamos
+            // las ventanas que cruzan la union antes de consultar al oraculo.
+            (1 until k).forall(i => pertenece(candidata.slice(i, i + k), trie)) &&
+              o(candidata)
+          }
+        }.toVector
+        reconstruir(k * 2, siguientes)
+      }
+    }
+
+    if (n == 0) Vector.empty[Char]
+    else reconstruir(1, alfabeto.iterator.map(c => Vector(c): Seq[Char]).filter(o).toVector)
   }
 }

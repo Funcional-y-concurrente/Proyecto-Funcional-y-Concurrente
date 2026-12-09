@@ -49,6 +49,42 @@ package object ReconstCadenasPar {
   }
 
   def reconstruirCadenaTurboAceleradaPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
-    ???
+    require(umbral > 0, "El umbral debe ser positivo")
+    require(n >= 0 && (n == 0 || (n & (n - 1)) == 0),
+      "La longitud debe ser cero o una potencia de dos")
+
+    // Cada tarea procesa una parte de SC como mitad izquierda y la combina
+    // con todo SC. El trie es inmutable y se construye una sola vez por etapa.
+    def combinar(izquierdas: Vector[Seq[Char]], sc: Vector[Seq[Char]],
+                 k: Int, trie: Trie): Vector[Seq[Char]] = {
+      if (izquierdas.length <= umbral) {
+        izquierdas.iterator.flatMap { izquierda =>
+          sc.iterator.map(derecha => izquierda ++ derecha).filter { candidata =>
+            (1 until k).forall(i => pertenece(candidata.slice(i, i + k), trie)) &&
+              o(candidata)
+          }
+        }.toVector
+      } else {
+        val (izq, der) = izquierdas.splitAt(izquierdas.length / 2)
+        val (validasIzq, validasDer) = parallel(
+          combinar(izq, sc, k, trie),
+          combinar(der, sc, k, trie)
+        )
+        validasIzq ++ validasDer
+      }
+    }
+
+    @tailrec
+    def reconstruir(k: Int, sc: Vector[Seq[Char]]): Seq[Char] = {
+      require(sc.nonEmpty, "El oraculo no reconoce una cadena de la longitud indicada")
+      if (k == n) sc.head
+      else {
+        val trie = arbolDeSufijos(sc)
+        reconstruir(k * 2, combinar(sc, sc, k, trie))
+      }
+    }
+
+    if (n == 0) Vector.empty[Char]
+    else reconstruir(1, alfabeto.iterator.map(c => Vector(c): Seq[Char]).filter(o).toVector)
   }
 }

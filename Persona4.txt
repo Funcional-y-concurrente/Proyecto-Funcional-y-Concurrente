@@ -1,0 +1,49 @@
+PERSONA 4 - TURBO ACELERADA
+
+Funciones implementadas:
+- ReconstCadenas.reconstruirCadenaTurboAcelerada(n, o)
+- ReconstCadenasPar.reconstruirCadenaTurboAceleradaPar(umbral)(n, o)
+
+Contrato de entrada:
+- n debe ser una potencia de dos positiva, o cero para la cadena vacia.
+- umbral debe ser positivo. Es el numero de elementos de SC que una tarea
+  puede procesar secuencialmente como mitades izquierdas.
+- El oraculo debe corresponder a una cadena de longitud n sobre a, c, g, t.
+  Para la version paralela debe admitir consultas concurrentes.
+- Si una etapa queda sin candidatas validas, se lanza IllegalArgumentException.
+
+Interfaz utilizada de ArbolSufijos:
+- arbolDeSufijos(ss: Seq[Seq[Char]]): Trie debe devolver un trie inmutable
+  que reconozca los sufijos de las cadenas recibidas.
+- pertenece(s: Seq[Char], t: Trie): Boolean debe reconocer palabras completas,
+  respetando la marca terminal; recorrer un prefijo no es suficiente.
+- Solo se construye el trie con un conjunto no vacio de cadenas no vacias.
+  Las consultas tienen la misma longitud que las cadenas de ese conjunto.
+- La reconstruccion no inspecciona Nodo, Hoja ni el caracter de la raiz.
+  Tampoco invoca adicionar directamente.
+
+Funcionamiento:
+Se filtran primero las letras mediante el oraculo. En cada etapa se combinan
+las subcadenas de longitud k para obtener candidatas de longitud 2k. Antes
+de consultar el oraculo se comprueban en el trie las ventanas de longitud k
+que cruzan la union; las dos ventanas de los extremos ya pertenecen a SC.
+Los iteradores evitan guardar todo el producto cartesiano antes de filtrarlo.
+La recursion de etapas es de cola y las colecciones de resultados son Vector.
+
+La version paralela construye un trie por etapa y lo comparte entre tareas.
+Cada tarea combina su bloque de mitades izquierdas con todo SC. common.parallel
+divide el trabajo hasta alcanzar el umbral, y los resultados se concatenan
+en el mismo orden que en la version secuencial.
+
+Pruebas desde la raiz de Proyecto-Funcional-y-Concurrente:
+  sbt "Test / runMain PruebasTurboAcelerada --contrato"
+  sbt "Test / runMain PruebasTurboAcelerada"
+  sbt "Test / runMain PruebasTurboAcelerada --largas"
+
+La primera orden comprueba los casos que no requieren el trie. La segunda
+incluye todas las cadenas de longitudes 2 y 4, casos repetitivos, periodicos,
+aleatorios reproducibles, descarte antes del oraculo y ejecucion en otro hilo.
+La tercera agrega una cadena repetitiva de longitud 4096. Estas pruebas usan
+delay 0 y no sustituyen las mediciones de rendimiento con ScalaMeter.
+Son pruebas ejecutables con runMain; sbt test por si solo no las ejecuta.
+
