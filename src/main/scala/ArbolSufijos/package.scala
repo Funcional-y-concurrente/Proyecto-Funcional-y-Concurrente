@@ -60,7 +60,7 @@ package object ArbolSufijos {
                 // No existía, creamos uno nuevo.
                 // Nota: Para simplificar, podemos crear un Nodo temporal o una Hoja dependiendo de si tail es Nil
                 if (tail.isEmpty) Hoja(h, true)
-                else Nodo(h, false, List())
+                else adicionar(tail, Nodo(h, false, List()))
               case head :: _ =>
                 // Ya existía, lo actualizamos recursivamente
                 adicionar(tail, head)
@@ -72,7 +72,9 @@ package object ArbolSufijos {
             // Caso borde: si llegamos a una hoja pero aún hay caracteres,
             // debemos convertirla en Nodo para poder agregar hijos.
             // Esto puede pasar si intentamos agregar "casa" y ya existía "cas".
-            val nuevoHijo = if (tail.isEmpty) Hoja(h, true) else Nodo(h, false, List())
+            val nuevoHijo =
+              if (tail.isEmpty) Hoja(h, true)
+              else adicionar(tail, Nodo(h, false, List()))
             Nodo(c, m, List(nuevoHijo))
         }
     }
