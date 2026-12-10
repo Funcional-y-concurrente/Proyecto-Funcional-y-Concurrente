@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/Proyecto-Funcional-y-Concurrente/ProyectoReconstruccionCadenas.iml" filepath="$PROJECT_DIR$/.idea/modules/Proyecto-Funcional-y-Concurrente/ProyectoReconstruccionCadenas.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/Proyecto-Funcional-y-Concurrente/ProyectoReconstruccionCadenas.ProyectoReconstruccionCadenas-build.iml" filepath="$PROJECT_DIR$/.idea/modules/Proyecto-Funcional-y-Concurrente/ProyectoReconstruccionCadenas.ProyectoReconstruccionCadenas-build.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/Proyecto-Funcional-y-Concurrente/ProyectoReconstruccionCadenas.main.iml" filepath="$PROJECT_DIR$/.idea/modules/Proyecto-Funcional-y-Concurrente/ProyectoReconstruccionCadenas.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/Proyecto-Funcional-y-Concurrente/ProyectoReconstruccionCadenas.test.iml" filepath="$PROJECT_DIR$/.idea/modules/Proyecto-Funcional-y-Concurrente/ProyectoReconstruccionCadenas.test.iml" />
+    </modules>
+  </component>
+</project>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ScalaCompilerConfiguration">
+    <option name="separateProdTestSources" value="true" />
+    <profile name="sbt 1" modules="ProyectoReconstruccionCadenas,ProyectoReconstruccionCadenas.main,ProyectoReconstruccionCadenas.test,proyecto-funcional-y-concurrente_5347,proyecto-funcional-y-concurrente_5347.main,proyecto-funcional-y-concurrente_5347.test" />
+  </component>
+</project>
