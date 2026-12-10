@@ -1,5 +1,6 @@
 import ArbolSufijos._
 import Oraculo._
+import scala.annotation.tailrec
 
 package object ReconstCadenas {
 
@@ -61,89 +62,94 @@ package object ReconstCadenas {
 
   /**
    * 2.3.3 Solución Turbo
-   * Duplicación de longitud. SC_k = SC_{k/2} • SC_{k/2}
+   * Duplicación de longitud: SC(k) = SC(k/2) • SC(k/2).
+   * Recursión de cola: k se duplica en cada paso.
    */
   def reconstruirCadenaTurbo(n: Int, o: Oraculo): Seq[Char] = {
+    require(n >= 1 && (n & (n - 1)) == 0, "n debe ser una potencia de 2")
 
-    // Función local para producto cartesiano
-    def producto(s1: Seq[Seq[Char]], s2: Seq[Seq[Char]]): Seq[Seq[Char]] = {
-      for {
-        a <- s1
-        b <- s2
-      } yield a ++ b
+    val sc1: Seq[Seq[Char]] = alfabeto.map(c => Seq(c)).filter(o)
+
+    @tailrec
+    def loop(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = (k, sc) match {
+      case (_, Nil) =>
+        throw new IllegalStateException("El oráculo no aceptó ninguna subcadena")
+
+      case (k, _) if k == n =>
+        sc.head
+
+      case (k, _) =>
+        val candidatas =
+          (for {
+            s1 <- sc
+            s2 <- sc
+          } yield s1 ++ s2).distinct
+        val validas = candidatas.filter(o)
+        loop(2 * k, validas)
     }
 
-    // Recursión interna para duplicar longitud
-    def iterar(k: Int, scMitad: Seq[Seq[Char]]): Seq[Char] = {
-      val nuevaLongitud = k * 2
+    loop(1, sc1)
+  }
 
-      // SC_k = SC_{k/2} • SC_{k/2}
-      val candidatos = producto(scMitad, scMitad)
+  /**
+   * Filtrar del Turbo Mejorado: dado SC de cadenas de longitud k, devuelve
+   * los s = s1 ++ s2 cuyas ventanas contiguas de longitud k están todas en SC.
+   *
+   * Optimización para 2^12: se indexa SC por prefijo de longitud k-1 y se
+   * verifica la primera ventana interna (s1.tail ++ s2.head) sin construirla
+   * ni hashearla. Solo si esa ventana pasa se construye el candidato completo.
+   */
+  private def filtrar(sc: Seq[Seq[Char]], k: Int): Seq[Seq[Char]] = sc match {
+    case Nil => Nil
 
-      // Filtrar con oráculo
-      val scNueva = candidatos.filter(o)
+    case _ =>
+      val scSet: Set[Seq[Char]] = sc.toSet
 
-      if (nuevaLongitud >= n) {
-        // Buscar la de longitud exacta N dentro de las generadas
-        scNueva.find(_.length == n).getOrElse(scNueva.head)
-      } else {
-        iterar(nuevaLongitud, scNueva)
-      }
-    }
+      val ultimosPorPrefijo: Map[String, Set[Char]] =
+        sc.groupBy(w => w.take(k - 1).mkString)
+          .map { case (prefijo, palabras) => prefijo -> palabras.map(_.last).toSet }
 
-    // Caso base: SC_1
-    val sc1 = alfabeto.map(Seq(_)).filter(o)
+      def primeraVentanaValida(prefijo: String, siguiente: Char): Boolean =
+        ultimosPorPrefijo.get(prefijo).exists(_.contains(siguiente))
 
-    if (n == 1) sc1.head
-    else iterar(1, sc1)
+      def ventanasRestantesValidas(s: Seq[Char]): Boolean =
+        (2 until k).forall(i => scSet(s.slice(i, i + k)))
+
+      (for {
+        s1 <- sc
+        prefijo = s1.drop(1).mkString
+        s2 <- sc
+        if primeraVentanaValida(prefijo, s2.head)
+        s = s1 ++ s2
+        if ventanasRestantesValidas(s)
+      } yield s).distinct
   }
 
   /**
    * 2.3.4 Solución Turbo Mejorada
-   * Usa filtrado estructural antes del oráculo.
+   * Usa filtrar para descartar candidatas sin consultar el oráculo.
+   * Recursión de cola.
    */
   def reconstruirCadenaTurboMejorada(n: Int, o: Oraculo): Seq[Char] = {
+    require(n >= 1 && (n & (n - 1)) == 0, "n debe ser una potencia de 2")
 
-    // Función local para verificar si todos los substrings de longitud k de s están en sc
-    def esValidoEstructuralmente(s: Seq[Char], sc: Seq[Seq[Char]], k: Int): Boolean = {
-      if (s.length < k) false
-      else {
-        val substrings = (0 to (s.length - k)).map(i => s.slice(i, i + k))
-        substrings.forall(sub => sc.contains(sub))
-      }
+    val sc1: Seq[Seq[Char]] = alfabeto.map(c => Seq(c)).filter(o)
+
+    @tailrec
+    def loop(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = (k, sc) match {
+      case (_, Nil) =>
+        throw new IllegalStateException("El oráculo no aceptó ninguna subcadena")
+
+      case (k, _) if k == n =>
+        sc.head
+
+      case (k, _) =>
+        val candidatas = filtrar(sc, k)
+        val validas = candidatas.filter(o)
+        loop(2 * k, validas)
     }
 
-    // Función local Filtrar
-    def filtrar(sc: Seq[Seq[Char]], k: Int): Seq[Seq[Char]] = {
-      for {
-        s1 <- sc
-        s2 <- sc
-        s = s1 ++ s2
-        if esValidoEstructuralmente(s, sc, k)
-      } yield s
-    }
-
-    // Recursión interna
-    def iterar(k: Int, scMitad: Seq[Seq[Char]]): Seq[Char] = {
-      val nuevaLongitud = k * 2
-
-      // Aplicar filtro estructural
-      val candidatosFiltrados = filtrar(scMitad, k)
-
-      // Luego preguntar al oráculo
-      val scNueva = candidatosFiltrados.filter(o)
-
-      if (nuevaLongitud >= n) {
-        scNueva.find(_.length == n).getOrElse(scNueva.head)
-      } else {
-        iterar(nuevaLongitud, scNueva)
-      }
-    }
-
-    val sc1 = alfabeto.map(Seq(_)).filter(o)
-
-    if (n == 1) sc1.head
-    else iterar(1, sc1)
+    loop(1, sc1)
   }
 
   /**
