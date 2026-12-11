@@ -21,7 +21,7 @@ En src/main/scala, cada paquete contiene su archivo package.scala:
 
 PruebasTurbo.sc: worksheet de Turbo y Turbo Mejorada, con mediciones.
 PruebasTurboAcelerada.sc: worksheet con aserciones para Turbo Acelerada y su
-version paralela; usa casos pequenos y no escribe archivos de resultados.
+version paralela; usa casos pequenos.
 src/test/scala/Pruebas.sc: worksheet de pruebas del arbol de sufijos.
 build.sbt y project/build.properties: version de sbt, Scala y dependencias.
 project.scala: configuracion alternativa para Scala CLI.
@@ -53,4 +53,4 @@ no verifica la meta general de rendimiento hasta 4096.
 
 Para ejecutar en otro proyecto se necesitan los cinco paquetes fuente y las
 dependencias indicadas. No se necesitan target/, project/target/, caches del
-IDE ni resultados locales: son archivos generados, no fuentes de la entrega.
+IDE ni resultados locales.
